@@ -284,13 +284,19 @@ export default function TrackerPage({ token }: { token: string }) {
                       <div key={q.id} className="flex items-center px-4 py-3">
                         <p className="flex-1 leading-[1.5] text-ink text-[14px] pr-4 font-normal" style={wdth}>{q.question_text}</p>
                         {data.tracker.assistants.map((k) => {
-                          const it = derived.latestItems.find((i) => i.question_id === q.id && i.assistant === k);
+                          // Each question is asked several times per run; summarize the answers
+                          const its = derived.latestItems.filter((i) => i.question_id === q.id && i.assistant === k);
+                          const ok = its.filter((i) => i.status === 'ok');
+                          const citedCount = ok.filter((i) => i.cited).length;
+                          const it = ok.find((i) => i.cited && i.matched_url) ?? ok[0] ?? its[0];
                           let dot: string = STATUS.neutral;
                           let label = '…';
-                          if (it?.status === 'ok') {
-                            dot = it.cited ? STATUS.pass : STATUS.fail;
-                            label = it.cited ? 'Cited' : 'Not cited';
-                          } else if (it?.status === 'unavailable') label = 'Unavailable';
+                          if (ok.length > 0) {
+                            dot = citedCount > 0 ? STATUS.pass : STATUS.fail;
+                            label = ok.length === 1
+                              ? (citedCount ? 'Cited' : 'Not cited')
+                              : citedCount ? `Cited ${citedCount} of ${ok.length}` : `Not cited (${ok.length})`;
+                          } else if (its.length > 0 && its.every((i) => i.status === 'unavailable')) label = 'Unavailable';
                           return (
                             <div key={k} className="w-[120px] shrink-0 flex items-center gap-[6px]">
                               <Dot color={dot} />

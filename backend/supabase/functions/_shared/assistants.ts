@@ -2,7 +2,20 @@
 // Shared by `tracker` and `run-worker`. (run-demo keeps its own copy on purpose,
 // so changes here can't break the live demo.)
 
-export type CallResult = { citations: string[]; responseText: string };
+// model: the exact model version the provider reports for this answer.
+// searched: whether the assistant actually ran a web search for this answer.
+export type CallResult = { citations: string[]; responseText: string; model: string | null; searched: boolean };
+
+// Each tracked question is asked this many times per assistant per run, so a real
+// change can be told apart from normal run-to-run variation.
+export const REPEATS = 3;
+
+// Build the queue rows for one run: every question x assistant x repeat.
+export function queueRows(runId: number | string, trackerId: number | string, questionIds: (number | string)[], assistants: string[]) {
+  return questionIds.flatMap((question_id) =>
+    assistants.flatMap((assistant) =>
+      Array.from({ length: REPEATS }, (_, repeat) => ({ run_id: runId, tracker_id: trackerId, question_id, assistant, repeat }))));
+}
 
 export const KNOWN_ORGS: Record<string, string[]> = {
   "Mercy For Animals": ["mercyforanimals.org"],
@@ -62,7 +75,8 @@ async function callClaude(question: string): Promise<CallResult> {
   const textBlocks = (data.content || []).filter((b: any) => b.type === "text");
   const citations: string[] = [];
   for (const block of textBlocks) for (const c of block.citations || []) if (c.url) citations.push(c.url);
-  return { citations, responseText: textBlocks.map((b: any) => b.text).join("\n") };
+  const searched = (data.content || []).some((b: any) => b.type === "server_tool_use");
+  return { citations, responseText: textBlocks.map((b: any) => b.text).join("\n"), model: data.model ?? null, searched };
 }
 
 async function callPerplexity(question: string): Promise<CallResult> {
@@ -76,7 +90,9 @@ async function callPerplexity(question: string): Promise<CallResult> {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(`Perplexity error: ${JSON.stringify(data)}`);
-  return { citations: data.citations || [], responseText: data.choices?.[0]?.message?.content || "" };
+  const citations: string[] = data.citations || [];
+  const searched = citations.length > 0 || (data.search_results || []).length > 0;
+  return { citations, responseText: data.choices?.[0]?.message?.content || "", model: data.model ?? null, searched };
 }
 
 async function callOpenAI(question: string): Promise<CallResult> {
@@ -98,7 +114,8 @@ async function callOpenAI(question: string): Promise<CallResult> {
       for (const a of c.annotations || []) if (a.type === "url_citation" && a.url) citations.push(a.url);
     }
   }
-  return { citations, responseText };
+  const searched = (data.output || []).some((o: any) => o.type === "web_search_call");
+  return { citations, responseText, model: data.model ?? null, searched };
 }
 
 // Google Gemini with Google Search grounding. Citations come back as
@@ -148,7 +165,8 @@ async function callGemini(question: string): Promise<CallResult> {
   const citations = (await Promise.all(
     chunks.filter((c: any) => c.web?.uri).map((c: any) => resolveRedirect(c.web.uri, c.web.title)),
   )) as string[];
-  return { citations, responseText };
+  const searched = (candidate?.groundingMetadata?.webSearchQueries || []).length > 0 || chunks.length > 0;
+  return { citations, responseText, model: data.modelVersion ?? GEMINI_MODEL, searched };
 }
 
 export const CALLERS: Record<string, (q: string) => Promise<CallResult>> = {

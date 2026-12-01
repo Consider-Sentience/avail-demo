@@ -11,7 +11,7 @@
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { CALLERS, hostOf, matchesDomains } from "../_shared/assistants.ts";
+import { CALLERS, hostOf, matchesDomains, queueRows } from "../_shared/assistants.ts";
 import { sendEmail, updatedEmail } from "../_shared/email.ts";
 
 const BATCH_SIZE = 10;
@@ -50,9 +50,7 @@ serve(async (req: Request) => {
       const { data: run } = await supabase.from("tracker_runs")
         .insert({ tracker_id: t.id, run_type: "scheduled" }).select().single();
       await supabase.from("run_items").insert(
-        qs.flatMap((q) => (t.assistants as string[]).map((assistant) => ({
-          run_id: run!.id, tracker_id: t.id, question_id: q.id, assistant,
-        }))));
+        queueRows(run!.id, t.id, qs.map((q) => q.id), t.assistants as string[]));
       summary.scheduled++;
     }
 
@@ -99,13 +97,14 @@ serve(async (req: Request) => {
         try {
           const caller = CALLERS[item.assistant];
           if (!caller) throw new Error("unknown assistant");
-          const { citations } = await caller(qText[item.question_id]);
+          const { citations, responseText, model, searched } = await caller(qText[item.question_id]);
           const domains = tDomains[item.tracker_id] ?? [];
           const matchedUrl = citations.find((u) => matchesDomains(u, domains)) ?? null;
           const citedDomains = [...new Set(citations.map(hostOf).filter((h): h is string => !!h))];
           await supabase.from("run_items").update({
             status: "ok", cited: !!matchedUrl, matched_url: matchedUrl,
             cited_domains: citedDomains, total_citations: citations.length,
+            response_text: responseText, model_version: model, searched,
             processed_at: new Date().toISOString(),
           }).eq("id", item.id);
         } catch (err) {

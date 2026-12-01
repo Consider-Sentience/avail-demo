@@ -7,7 +7,7 @@
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { ASSISTANT_LABELS, KNOWN_ORGS } from "../_shared/assistants.ts";
+import { ASSISTANT_LABELS, KNOWN_ORGS, queueRows } from "../_shared/assistants.ts";
 import { sendEmail, welcomeEmail } from "../_shared/email.ts";
 
 const CORS = {
@@ -141,10 +141,7 @@ serve(async (req: Request) => {
         .insert({ tracker_id: tracker.id, run_type: "initial" }).select().single();
       if (rErr) throw new Error(rErr.message);
 
-      const items = qRows!.flatMap((q) =>
-        DEFAULT_ASSISTANTS.map((assistant) => ({
-          run_id: run.id, tracker_id: tracker.id, question_id: q.id, assistant,
-        })));
+      const items = queueRows(run.id, tracker.id, qRows!.map((q) => q.id), DEFAULT_ASSISTANTS);
       const { error: iErr } = await supabase.from("run_items").insert(items);
       if (iErr) throw new Error(iErr.message);
 
@@ -262,10 +259,7 @@ serve(async (req: Request) => {
             if (rErr) throw new Error(rErr.message);
             const { data: qs } = await supabase.from("tracker_questions").select("id")
               .eq("tracker_id", tracker.id).eq("removed", false);
-            const items = (qs ?? []).flatMap((q) =>
-              (tracker.assistants as string[]).map((assistant) => ({
-                run_id: run.id, tracker_id: tracker.id, question_id: q.id, assistant,
-              })));
+            const items = queueRows(run.id, tracker.id, (qs ?? []).map((q) => q.id), tracker.assistants as string[]);
             const { error: iErr } = await supabase.from("run_items").insert(items);
             if (iErr) throw new Error(iErr.message);
             started = true;
