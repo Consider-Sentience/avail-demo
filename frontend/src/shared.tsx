@@ -35,11 +35,14 @@ export const STATUS = {
   neutral: 'rgba(74,78,85,0.55)',
 } as const;
 
-export function Dot({ color, size = 7 }: { color: string; size?: number }) {
+// hollow = outlined ring in the same color (used for "cited some of the time")
+export function Dot({ color, size = 7, hollow = false }: { color: string; size?: number; hollow?: boolean }) {
   return (
     <span
-      className="inline-block shrink-0 rounded-full"
-      style={{ width: size, height: size, backgroundColor: color }}
+      className="inline-block shrink-0 rounded-full box-border"
+      style={hollow
+        ? { width: size, height: size, border: `1.5px solid ${color}`, backgroundColor: 'transparent' }
+        : { width: size, height: size, backgroundColor: color }}
       aria-hidden="true"
     />
   );

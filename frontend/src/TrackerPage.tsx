@@ -120,7 +120,15 @@ export default function TrackerPage({ token }: { token: string }) {
       }
     }
     const topDomains = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
-    return { latestItems, done, total: latestItems.length, previous, topDomains };
+    // Runs since Dec 1, 2026 ask each question several times; older runs asked once
+    const seen = new Set<string>();
+    let repeated = false;
+    for (const i of latestItems) {
+      const key = `${i.question_id}|${i.assistant}`;
+      if (seen.has(key)) { repeated = true; break; }
+      seen.add(key);
+    }
+    return { latestItems, done, total: latestItems.length, previous, topDomains, repeated };
   }, [data, latest]);
 
   async function act(body: Record<string, unknown>) {
@@ -290,16 +298,17 @@ export default function TrackerPage({ token }: { token: string }) {
                           const citedCount = ok.filter((i) => i.cited).length;
                           const it = ok.find((i) => i.cited && i.matched_url) ?? ok[0] ?? its[0];
                           let dot: string = STATUS.neutral;
+                          let hollow = false;
                           let label = '…';
                           if (ok.length > 0) {
+                            // Filled green = cited every time, outlined green = some of the time, red = never
                             dot = citedCount > 0 ? STATUS.pass : STATUS.fail;
-                            label = ok.length === 1
-                              ? (citedCount ? 'Cited' : 'Not cited')
-                              : citedCount ? `Cited ${citedCount} of ${ok.length}` : `Not cited (${ok.length})`;
+                            hollow = citedCount > 0 && citedCount < ok.length;
+                            label = `Cited ${citedCount} of ${ok.length}`;
                           } else if (its.length > 0 && its.every((i) => i.status === 'unavailable')) label = 'Unavailable';
                           return (
                             <div key={k} className="w-[120px] shrink-0 flex items-center gap-[6px]">
-                              <Dot color={dot} />
+                              <Dot color={dot} hollow={hollow} />
                               {it?.cited && it.matched_url ? (
                                 <a href={it.matched_url} target="_blank" rel="noreferrer" className="text-ink text-[13px] underline hover:text-rust" style={wdth}>
                                   {label}
@@ -315,6 +324,11 @@ export default function TrackerPage({ token }: { token: string }) {
                   </div>
                 </div>
               </div>
+              {derived.repeated && <p className="text-cloud/70 text-[12px]" style={wdth}>
+                Each question is asked 3 times per assistant in every run, because AI assistants can give a different
+                answer and cite different sources each time they're asked. A filled green dot means your site was cited
+                every time, an outlined one means some of the time, and a red dot means never.
+              </p>}
             </div>
 
             {/* Who gets cited instead */}
