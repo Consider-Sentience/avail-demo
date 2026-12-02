@@ -67,7 +67,7 @@ function rateFor(items: Item[], runId: string, assistant: string): { rate: numbe
 }
 
 const th = labelCls;
-const subhead = 'text-cloud text-[16px] md:text-[20px] tracking-[0.32px] md:tracking-[0.4px] uppercase font-normal';
+const subhead = 'text-cloud text-[16px] md:text-[20px] tracking-[-0.01em] uppercase font-normal';
 
 export default function TrackerPage({ token }: { token: string }) {
   const [data, setData] = useState<Data | null>(null);
@@ -261,7 +261,7 @@ export default function TrackerPage({ token }: { token: string }) {
                   const delta = cur.rate !== null && prev?.rate != null ? cur.rate - prev.rate : null;
                   return (
                     <div key={key} className="bg-cloud border border-rust rounded-lg p-6 flex flex-col gap-2">
-                      <p className="font-medium leading-[1.2] text-rust text-[20px] md:text-[28px] tracking-[0.4px] md:tracking-[0.56px]" style={wdth}>
+                      <p className="font-medium leading-[1.2] text-rust text-[20px] md:text-[28px] tracking-[-0.02em]" style={wdth}>
                         {cur.rate === null ? '—' : `${Math.round(cur.rate)}%`}
                       </p>
                       <p className={labelCls} style={wdth}>{m?.name ?? key}</p>
@@ -468,13 +468,13 @@ export default function TrackerPage({ token }: { token: string }) {
                   </button>
                   <button
                     type="button"
-                    className={confirmDelete ? `${smallBtn} !bg-status-fail !border-status-fail !text-white` : smallBtn}
+                    className={confirmDelete ? `${smallBtn} !bg-status-fail !border-status-fail !text-cloud` : smallBtn}
                     style={wdth}
                     onClick={confirmDelete ? del : () => setConfirmDelete(true)}
                   >
                     <svg
                       width="14" height="14" viewBox="0 0 16 16" fill="none"
-                      className={`shrink-0 ${confirmDelete ? 'text-white' : 'text-rust group-hover:text-cloud'}`}
+                      className={`shrink-0 ${confirmDelete ? 'text-cloud' : 'text-rust group-hover:text-cloud'}`}
                       aria-hidden="true"
                     >
                       <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5M6.8 7v4M9.2 7v4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />

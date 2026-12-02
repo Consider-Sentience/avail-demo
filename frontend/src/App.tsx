@@ -26,7 +26,7 @@ function HomePage() {
         <div className="flex flex-col gap-[20px] md:gap-[24px] xl:gap-[32px] items-start w-full">
           {/* One paragraph so every line break gets the same line-height (no per-line gaps) */}
           <h1
-            className="text-[24px] md:text-[32px] xl:text-[40px] tracking-[0.24px] md:tracking-[0.32px] xl:tracking-[0.4px] leading-[1.4] uppercase w-full text-center text-cloud font-normal md:flex md:flex-col md:items-center"
+            className="text-[24px] md:text-[32px] xl:text-[40px] tracking-[-0.02em] leading-[1.4] uppercase w-full text-center text-cloud font-normal md:flex md:flex-col md:items-center"
             style={{ ...wdth, textWrap: 'balance' } as React.CSSProperties}
           >
             <span className="md:whitespace-nowrap">When people ask AI about animals,</span>{' '}
@@ -36,7 +36,7 @@ function HomePage() {
           </h1>
           <div className="flex flex-col items-center w-full">
             <p
-              className="text-cloud text-[17px] md:text-[18px] xl:text-[20px] text-center tracking-[-0.08px] md:tracking-[-0.09px] xl:tracking-[-0.1px] leading-[1.6] max-w-[768px]"
+              className="text-cloud text-[17px] md:text-[18px] xl:text-[20px] text-center tracking-[-0.005em] leading-[1.6] max-w-[768px]"
               style={wdth}
             >
               Millions of people are going straight to LLMs to ask questions about welfare, sentience,
@@ -84,8 +84,8 @@ function HomePage() {
       {/* CTA section */}
       <section className="flex flex-col items-center px-[24px] md:px-[128px] xl:px-[256px] py-12 w-full">
         <div className="bg-rust border border-slate rounded-lg flex flex-col gap-6 items-start p-6 md:p-8 w-full max-w-[768px]">
-          <div className="flex flex-col gap-3 text-white w-full">
-            <p className="font-medium text-[16px] md:text-[20px] tracking-[0.32px] md:tracking-[0.4px] uppercase" style={wdth}>
+          <div className="flex flex-col gap-3 text-cloud w-full">
+            <p className="font-medium text-[16px] md:text-[20px] tracking-[-0.01em] uppercase" style={wdth}>
               curious where your organization stands?
             </p>
             <p className="font-normal text-[14px] leading-[1.6]" style={wdth}>
