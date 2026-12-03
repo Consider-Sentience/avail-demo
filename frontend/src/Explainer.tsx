@@ -68,22 +68,16 @@ function AssistantBars() {
           When a question didn’t name an organization, the share of each assistant’s answers that linked to any of the 10 organizations
         </span>
       </figcaption>
-      <ul className="flex flex-col gap-3 w-full">
+      <ul className="cs-bar-chart w-full">
         {BY_ASSISTANT.map((a) => {
           const pct = Math.round((a.cited / a.total) * 100);
           return (
-            <li
-              key={a.name}
-              className="grid grid-cols-[88px_1fr_auto] md:grid-cols-[120px_1fr_56px] items-center gap-3"
-              title={`${a.name}: ${a.cited} of ${a.total} answers (${pct}%)`}
-            >
-              <span className={findingBodyCls} style={wdth}>{a.name}</span>
-              <span className="h-3 w-full rounded-[4px] bg-slate/10 overflow-hidden" aria-hidden="true">
-                <span className="block h-full rounded-[4px] bg-rust" style={{ width: `${Math.max(pct, 1)}%` }} />
+            <li key={a.name} className="cs-bar-row" title={`${a.name}: ${a.cited} of ${a.total} answers (${pct}%)`}>
+              <span className="cs-bar-label">{a.name}</span>
+              <span className="cs-bar-track" aria-hidden="true">
+                <span className="cs-bar-fill" style={{ width: `${Math.max(pct, 1)}%` }} />
               </span>
-              <span className={`${findingBodyCls} text-right whitespace-nowrap`} style={wdth}>
-                <span className="font-medium">{pct}%</span>
-              </span>
+              <span className="cs-bar-value">{pct}%</span>
             </li>
           );
         })}

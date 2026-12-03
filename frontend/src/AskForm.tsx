@@ -100,7 +100,7 @@ export default function AskForm() {
 
   return (
     <>
-      <p className="font-medium text-slate text-[16px] text-center tracking-[-0.08px] leading-[1.6] mb-4" style={wdth}>
+      <p className="font-medium text-slate text-[16px] text-center tracking-[-0.005em] leading-[1.6] mb-4" style={wdth}>
         Pick an animal advocacy organization and add your questions. We’ll ask {MODELS.slice(0, -1).map((m) => m.short).join(', ')}, and{' '}
         {MODELS[MODELS.length - 1].short}, and check whether each answer cites that organization’s own website.
       </p>
@@ -161,7 +161,7 @@ export default function AskForm() {
         <div className="flex flex-col gap-3 items-start w-full mt-2">
           <div className="flex flex-col gap-1 w-full">
             <FieldLabel>
-              Email <span className="normal-case font-normal text-slate/55 tracking-normal">(optional)</span>
+              Email <span className="normal-case font-normal text-slate/55">(optional)</span>
             </FieldLabel>
             <p className="text-[13px] leading-[1.6] text-slate" style={wdth}>
               We’ll send you a link to your citation tracking report in the next few minutes

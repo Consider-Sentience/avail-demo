@@ -7,4 +7,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
   margin: 0;
   background-color: #1b2430;
+  /* Letter spacing hierarchy from cs-design-system: body -0.5%, headings -1%, big headlines -2%. */
+  letter-spacing: var(--tracking-body, -0.005em);
 }

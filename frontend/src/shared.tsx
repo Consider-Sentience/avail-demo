@@ -117,10 +117,10 @@ export function Dropdown({
 // ---------- Type tokens (see AVAIL_TYPE_SCALE.md) ----------
 
 // Field labels and table headers: 14 / medium / rust / caps (Figma 1:561)
-export const labelCls = 'font-medium text-rust text-[14px] tracking-[0.28px] uppercase';
+export const labelCls = 'font-medium text-rust text-[14px] tracking-[-0.005em] uppercase';
 // Section titles: 28 (20 mobile) regular; accent words medium + rust (Figma 1:263)
 export const sectionTitleCls =
-  'text-[20px] md:text-[28px] tracking-[0.4px] md:tracking-[0.56px] uppercase text-cloud font-normal';
+  'text-[22px] md:text-[26px] xl:text-[28px] leading-[1.25] tracking-[-0.02em] uppercase text-cloud font-normal';
 // Section body copy: design system body/large, 17 regular, 1.6 line height
 export const bodyCls = 'text-cloud text-[16px] md:text-[17px] leading-[1.6] font-normal';
 // Bordered surfaces: cloud fill + rust border, like the input panel
@@ -147,8 +147,8 @@ export function Segmented<T extends string>({
   const sm = size === 'secondary';
   const border = onDark ? (sm ? 'border-cloud/40' : 'border-rust') : sm ? 'border-slate/45' : 'border-ink/55';
   const active = onDark
-    ? sm ? 'bg-cloud text-ink font-medium' : 'bg-rust text-white font-medium'
-    : `${sm ? 'bg-slate' : 'bg-ink'} text-white font-medium`;
+    ? sm ? 'bg-cloud text-ink font-medium' : 'bg-rust text-cloud font-medium'
+    : `${sm ? 'bg-slate' : 'bg-ink'} text-cloud font-medium`;
   const inactive = `${onDark ? 'text-cloud' : 'text-ink'} font-normal`;
   return (
     <div className={`border ${border} rounded-full inline-flex items-center ${sm ? 'p-[4px]' : 'p-[6px]'}`}>
@@ -201,7 +201,7 @@ export function Tabs<T extends string>({
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKey(e, i)}
-            className={`relative -mb-px ${i > 0 ? '-ml-px' : ''} rounded-t-lg border border-b-0 border-slate px-4 py-2 md:px-5 md:py-[10px] text-[12px] md:text-[14px] tracking-[0.24px] md:tracking-[0.28px] uppercase whitespace-nowrap transition-colors cursor-pointer ${
+            className={`relative -mb-px ${i > 0 ? '-ml-px' : ''} rounded-t-lg border border-b-0 border-slate px-4 py-2 md:px-5 md:py-[10px] text-[12px] md:text-[14px] tracking-[-0.005em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
               on ? 'z-10 bg-cloud text-rust font-medium' : 'bg-cloud/5 text-cloud font-normal hover:bg-cloud/10'
             }`}
             style={wdth}
@@ -217,16 +217,16 @@ export function Tabs<T extends string>({
 // ---------- Buttons ----------
 
 export const primaryBtn = (disabled: boolean) =>
-  `rounded-full px-[14px] py-[10px] md:px-4 md:py-3 text-[14px] md:text-[16px] tracking-[0.28px] md:tracking-[0.32px] uppercase transition-colors ${
-    disabled ? 'bg-slate/40 text-white cursor-default' : 'bg-rust text-cloud cursor-pointer hover:bg-ink'
+  `rounded-full px-[14px] py-[10px] md:px-4 md:py-3 text-[14px] md:text-[16px] tracking-[-0.005em] uppercase transition-colors ${
+    disabled ? 'bg-slate/40 text-cloud cursor-default' : 'bg-rust text-cloud cursor-pointer hover:bg-ink'
   }`;
 
 export const secondaryBtn =
-  'whitespace-nowrap bg-cloud border border-slate rounded-full px-[14px] py-[10px] md:px-4 md:py-3 text-[14px] md:text-[16px] uppercase tracking-[0.28px] md:tracking-[0.32px] text-ink hover:bg-slate hover:text-cloud transition-colors cursor-pointer';
+  'whitespace-nowrap bg-cloud border border-slate rounded-full px-[14px] py-[10px] md:px-4 md:py-3 text-[14px] md:text-[16px] uppercase tracking-[-0.005em] text-ink hover:bg-slate hover:text-cloud transition-colors cursor-pointer';
 
 // Small pill button (same scale as the secondary toggle) for in-form actions like "upload csv"
 export const smallBtn =
-  'group inline-flex items-center gap-2 whitespace-nowrap bg-cloud border border-slate rounded-full px-3 py-[7px] text-[11px] uppercase tracking-[0.22px] text-ink hover:bg-slate hover:text-cloud transition-colors cursor-pointer';
+  'group inline-flex items-center gap-2 whitespace-nowrap bg-cloud border border-slate rounded-full px-3 py-[7px] text-[11px] uppercase tracking-[-0.005em] text-ink hover:bg-slate hover:text-cloud transition-colors cursor-pointer';
 
 export function FieldLabel({ children }: { children: ReactNode }) {
   return (
@@ -289,17 +289,17 @@ export function Wordmark() {
     <div className="flex flex-col gap-4 items-center">
       <div className="flex flex-col gap-1 items-center">
         <a href="/" className="flex items-center justify-center">
-          <span className="font-semibold text-cloud text-[17px] tracking-[0.34px] md:text-[24px] md:tracking-[0.48px] uppercase" style={wdth}>
+          <span className="font-medium text-cloud text-[20px] tracking-[0.4px] md:text-[24px] md:tracking-[0.48px] uppercase" style={wdth}>
             AVAIL
           </span>
         </a>
-        <p className="font-medium text-cloud text-[11.33px] tracking-[0.23px] md:text-[16px] md:tracking-[0.32px] uppercase" style={wdth}>
+        <p className="font-medium text-cloud text-[13px] tracking-[-0.005em] md:text-[16px] uppercase" style={wdth}>
           animal visibility ai landscape
         </p>
       </div>
       <div className="flex gap-[6px] items-center">
         <span className="font-['Nunito'] text-rust text-[20px] tracking-[-0.4px]">[</span>
-        <span className="font-['Source_Serif_4'] italic font-medium text-white/70 text-[14px] tracking-[-0.28px]">
+        <span className="font-['Source_Serif_4'] italic font-medium text-cloud/70 text-[14px] tracking-[-0.28px]">
           a project from
         </span>
         <a href="https://considersentience.ai" className="block h-[20px] w-[124px]">
@@ -325,9 +325,9 @@ export function SiteFooter() {
 
 // Stat card
 // Finding stat line (finding cards and chart titles): 18 / 16 medium rust. See AVAIL_TYPE_SCALE.md.
-export const findingCls = 'font-medium leading-[1.3] text-rust text-[16px] md:text-[18px] tracking-[0.32px] md:tracking-[0.36px] uppercase';
+export const findingCls = 'font-medium leading-[1.3] text-rust text-[18px] tracking-[-0.01em] uppercase';
 // Body text inside finding cards and the chart: 14 / 13.
-export const findingBodyCls = 'font-normal leading-[1.6] text-ink text-[13px] md:text-[14px]';
+export const findingBodyCls = 'font-normal leading-[1.6] text-ink text-[14px]';
 
 export function FindingCard({ context, stat, label }: { context: string; stat: string; label: string }) {
   return (
@@ -360,7 +360,7 @@ export function AccordionRow({ title, children }: { title: string; children: Rea
         aria-expanded={open}
         className="flex items-center justify-between gap-4 px-4 md:px-6 py-4 w-full text-left"
       >
-        <span className="font-normal text-ink text-[15px] md:text-[16px]" style={wdth}>
+        <span className="font-normal text-ink text-[16px]" style={wdth}>
           {title}
         </span>
         <AccordionIcon open={open} />
@@ -382,16 +382,16 @@ export function ModelsTable() {
     <div className={`${surface} overflow-hidden w-full`}>
       <div className={`hidden ${MODELS_GRID} px-6 py-3 border-b border-rust`}>
         {['Assistant', 'Exact model ID', 'Served by', 'How it finds sources'].map((h) => (
-          <p key={h} className={labelCls} style={wdth}>{h}</p>
+          <p key={h} className="cs-table-head" style={wdth}>{h}</p>
         ))}
       </div>
       <div className="divide-y divide-rust/40">
         {MODELS.map((m) => (
           <div key={m.key} className={`flex flex-col gap-1 px-4 md:px-6 py-4 ${MODELS_GRID} md:items-start`}>
-            <p className="font-normal leading-[1.6] text-ink text-[15px]" style={wdth}>{m.name}</p>
-            <p className="font-normal leading-[1.6] text-slate text-[14px] break-all" style={wdth}>{m.modelId}</p>
-            <p className="font-normal leading-[1.6] text-slate text-[14px]" style={wdth}>{m.provider}</p>
-            <p className="font-normal leading-[1.6] text-slate text-[14px]" style={wdth}>{m.how}</p>
+            <p className="cs-table-name" style={wdth}>{m.name}</p>
+            <p className="cs-table-cell break-all" style={wdth}>{m.modelId}</p>
+            <p className="cs-table-cell" style={wdth}>{m.provider}</p>
+            <p className="cs-table-cell" style={wdth}>{m.how}</p>
           </div>
         ))}
       </div>
